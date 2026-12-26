@@ -1,0 +1,566 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ClaimPhonic — Mobile Converter</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'deep-teal': '#0F766E',
+        'deep-teal-hover': '#115E59',
+        'on-deep-teal': '#FFFFFF',
+        'note-surface': '#FEF9EC',
+        'on-note-surface': '#78350F',
+        'note-border': '#F3E2B3',
+        'light-primary': '#005C55',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0F766E',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#466460',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#E8F3F0',
+        'light-on-secondary-container': '#131D1C',
+        'light-tertiary': '#7F4025',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFEDE7',
+        'light-on-tertiary-container': '#552007',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F7FAF8',
+        'light-on-background': '#181C1C',
+        'light-surface': '#F7FAF8',
+        'light-surface-dim': '#D7DBD9',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F4F3',
+        'light-surface-container': '#EBEFED',
+        'light-surface-container-high': '#E5E9E7',
+        'light-surface-container-highest': '#E0E3E1',
+        'light-on-surface': '#181C1C',
+        'light-surface-variant': '#D9E5E2',
+        'light-on-surface-variant': '#3E4947',
+        'light-outline': '#6E7977',
+        'light-outline-variant': '#CBD5D3',
+        'light-inverse-surface': '#2D3130',
+        'light-inverse-on-surface': '#EEF1F0',
+        'light-inverse-primary': '#80D5CB',
+      },
+      borderRadius: {
+        'xs': '4px',
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Archivo"', 'sans-serif'],
+        'title': ['"Archivo"', 'sans-serif'],
+        'body': ['"Lato"', 'sans-serif'],
+        'label': ['"Lato"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-lg': ['22px', { lineHeight: '32px', letterSpacing: '0.8px', fontWeight: '500' }],
+        'mono-md': ['16px', { lineHeight: '24px', letterSpacing: '0.5px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.3px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'feedback-pulse': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'feedback-pulse': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'feedback-pulse': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased selection:bg-light-secondary-container selection:text-light-on-secondary-container">
+  <div class="min-h-[884px] flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Compact Mobile Top Bar -->
+    <header class="border-b border-light-outline-variant bg-light-surface-container-lowest">
+      <div class="w-full px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="inline-flex items-center justify-center w-7 h-7 rounded-sm bg-deep-teal text-on-deep-teal" aria-hidden="true">
+            <span class="material-symbols-outlined text-[16px]">dialpad</span>
+          </span>
+          <span data-design-text-token="title-md" class="font-headline text-title-md tracking-wide text-light-on-surface uppercase">CLAIMPHONIC</span>
+        </div>
+
+        <div class="flex items-center gap-gutter-xs">
+          <!-- COMPONENT: badge-scope -->
+          <span data-component-id="badge-scope" data-component-type="badge" data-component-variant="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-low text-light-on-surface-variant border border-light-outline-variant">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm whitespace-nowrap">TX · MT · NM</span>
+          </span>
+
+          <!-- COMPONENT: badge-status -->
+          <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container border border-light-outline-variant">
+            <span class="material-symbols-outlined text-[13px] text-deep-teal" aria-hidden="true">lock</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm whitespace-nowrap">Client-Side</span>
+          </span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Mobile Main Content -->
+    <main class="flex-1 w-full px-gutter-lg py-gutter-lg flex flex-col gap-gutter-lg">
+
+      <!-- Concise Hero Block -->
+      <section aria-labelledby="hero-title-mobile" class="flex flex-col gap-gutter-xs">
+        <h1 id="hero-title-mobile" data-design-text-token="headline-lg-mobile" class="font-headline text-headline-lg-mobile text-light-on-surface text-balance">
+          Convert BCBS Claim Numbers
+        </h1>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">
+          Turn alphanumeric claim IDs into telephone keypad phonetics for live IVR and rep calls.
+        </p>
+      </section>
+
+      <!-- Primary Converter Card (Above the Fold) -->
+      <section aria-label="Claim number converter" data-component-id="card-converter" data-component-type="card" data-component-variant="outlined" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-lg">
+
+        <!-- Plan / State Selector Segmented Pills -->
+        <div role="group" aria-label="BCBS plan state context" class="grid grid-cols-4 gap-gutter-xs p-gutter-xs rounded bg-light-surface-container-low border border-light-outline-variant">
+          <button type="button" data-plan-pill="ALL" aria-pressed="true" class="plan-pill py-gutter-xs px-gutter-xs rounded-sm bg-deep-teal text-on-deep-teal text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-deep-teal transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">All BCBS</span>
+          </button>
+          <button type="button" data-plan-pill="TX" aria-pressed="false" class="plan-pill py-gutter-xs px-gutter-xs rounded-sm text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-lowest text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-deep-teal transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">TX</span>
+          </button>
+          <button type="button" data-plan-pill="MT" aria-pressed="false" class="plan-pill py-gutter-xs px-gutter-xs rounded-sm text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-lowest text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-deep-teal transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">MT</span>
+          </button>
+          <button type="button" data-plan-pill="NM" aria-pressed="false" class="plan-pill py-gutter-xs px-gutter-xs rounded-sm text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-lowest text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-deep-teal transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">NM</span>
+          </button>
+        </div>
+
+        <!-- Input Area -->
+        <div class="flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <label for="claim-input-mobile" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">
+              Claim number or mixed text
+            </label>
+            <div class="flex items-center gap-gutter-xs">
+              <button id="paste-btn-mobile" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-deep-teal transition-colors duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">content_paste</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">Paste</span>
+              </button>
+              <button id="clear-btn-mobile" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-deep-teal transition-colors duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">close</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">Clear</span>
+              </button>
+            </div>
+          </div>
+
+          <input id="claim-input-mobile" type="text" value="503450638Q60X" placeholder="e.g. 503450638Q60X" autocomplete="off" spellcheck="false" class="w-full px-gutter-md py-gutter-md rounded bg-light-surface-container-lowest border border-light-outline-variant font-mono text-mono-md tabular-nums text-light-on-surface placeholder:text-light-outline focus:outline-none focus:border-deep-teal focus:ring-2 focus:ring-deep-teal/20 transition-colors duration-state-change ease-state-change">
+
+          <!-- Toggle Switch -->
+          <div class="pt-gutter-xs flex items-center gap-gutter-md">
+            <button id="keep-separators-toggle-mobile" type="button" role="switch" aria-checked="true" aria-labelledby="keep-separators-label-mobile" class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-deep-teal transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-deep-teal focus-visible:ring-offset-2">
+              <span id="keep-separators-thumb-mobile" class="pointer-events-none inline-block h-5 w-5 translate-x-5 rounded-full bg-light-surface-container-lowest transition-transform duration-state-change ease-state-change"></span>
+            </button>
+            <label id="keep-separators-label-mobile" for="keep-separators-toggle-mobile" class="cursor-pointer select-none">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">Keep spaces, slashes, and hyphens</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Primary Action Row -->
+        <div class="flex items-center gap-gutter-sm">
+          <!-- COMPONENT: button-primary -->
+          <button id="convert-btn-mobile" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="flex-1 inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm min-h-10 rounded bg-deep-teal text-on-deep-teal hover:bg-deep-teal-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-deep-teal focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Convert</span>
+          </button>
+
+          <!-- COMPONENT: button-with-icon -->
+          <button id="copy-btn-mobile" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="flex-1 inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm min-h-10 rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-deep-teal focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change">
+            <span id="copy-btn-icon-mobile" class="material-symbols-outlined text-[17px] text-deep-teal" aria-hidden="true">content_copy</span>
+            <span id="copy-btn-text-mobile" data-design-text-token="label-lg" class="font-label text-label-lg whitespace-nowrap">Copy</span>
+          </button>
+
+          <!-- COMPONENT: button-icon -->
+          <button id="speak-btn-mobile" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Speak phonetics aloud" title="Speak / Readback" class="inline-flex items-center justify-center w-10 h-10 shrink-0 rounded bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant hover:bg-light-surface-container-low hover:text-light-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-deep-teal focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">volume_up</span>
+          </button>
+        </div>
+
+        <!-- Output Box & Inline Legend Strip -->
+        <div class="flex flex-col gap-gutter-sm">
+          <div id="output-box-mobile" role="button" tabindex="0" aria-label="Converted phonetic output. Tap to copy." class="w-full rounded bg-light-surface-container-low border border-light-outline-variant hover:border-deep-teal/60 p-gutter-lg cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-deep-teal transition-colors duration-state-change ease-state-change">
+            <div class="flex items-center justify-between gap-gutter-sm mb-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant">
+                Keypad output
+              </span>
+              <span id="output-copy-hint-mobile" class="inline-flex items-center gap-gutter-xs text-light-on-surface-variant">
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">content_copy</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">Tap to copy</span>
+              </span>
+            </div>
+            <div id="phonetic-output-mobile" data-design-text-token="mono-lg" class="font-mono text-mono-lg tabular-nums text-light-on-surface break-all select-all">503450638*7260*92</div>
+          </div>
+
+          <div id="legend-strip-mobile" class="flex flex-wrap items-center gap-gutter-xs text-light-on-surface-variant">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">Mapping:</span>
+            <code class="inline-flex items-center px-gutter-sm py-0.5 rounded-xs bg-light-surface-container text-light-on-surface border border-light-outline-variant font-mono text-mono-sm tabular-nums">
+              <span data-design-text-token="mono-sm">Q → *72</span>
+            </code>
+            <code class="inline-flex items-center px-gutter-sm py-0.5 rounded-xs bg-light-surface-container text-light-on-surface border border-light-outline-variant font-mono text-mono-sm tabular-nums">
+              <span data-design-text-token="mono-sm">X → *92</span>
+            </code>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">Digits unchanged</span>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- How It Helps Card -->
+      <section data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+        <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">
+          How it helps
+        </h2>
+        <ul class="flex flex-col gap-gutter-sm text-light-on-surface-variant">
+          <li class="flex items-start gap-gutter-sm">
+            <span class="material-symbols-outlined text-[18px] text-deep-teal shrink-0 mt-0.5" aria-hidden="true">check_circle</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">Reduces confusion when claim IDs mix letters and digits.</span>
+          </li>
+          <li class="flex items-start gap-gutter-sm">
+            <span class="material-symbols-outlined text-[18px] text-deep-teal shrink-0 mt-0.5" aria-hidden="true">check_circle</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">Makes codes faster to read aloud and repeat on live calls.</span>
+          </li>
+          <li class="flex items-start gap-gutter-sm">
+            <span class="material-symbols-outlined text-[18px] text-deep-teal shrink-0 mt-0.5" aria-hidden="true">check_circle</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">Preserves separators when you need to mirror your screen.</span>
+          </li>
+          <li class="flex items-start gap-gutter-sm">
+            <span class="material-symbols-outlined text-[18px] text-deep-teal shrink-0 mt-0.5" aria-hidden="true">check_circle</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">Runs locally in your browser with zero data transmission.</span>
+          </li>
+        </ul>
+      </section>
+
+      <!-- Collapsible Telephone Keypad Reference Card -->
+      <section data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <h2 data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface">
+            Keypad reference
+          </h2>
+          <button id="keypad-toggle-btn-mobile" type="button" aria-expanded="false" aria-controls="keypad-grid-mobile" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-deep-teal transition-colors duration-state-change ease-state-change">
+            <span id="keypad-toggle-label-mobile" data-design-text-token="label-sm" class="font-label text-label-sm">Show</span>
+            <span id="keypad-toggle-icon-mobile" class="material-symbols-outlined text-[16px]" aria-hidden="true">expand_more</span>
+          </button>
+        </div>
+
+        <div id="keypad-grid-mobile" hidden class="grid grid-cols-2 gap-gutter-sm">
+          <div class="flex items-center justify-between px-gutter-md py-gutter-sm rounded-sm bg-light-surface-container-low border border-light-outline-variant">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums text-light-on-surface">2: ABC</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums text-light-on-surface-variant">(3)</span>
+          </div>
+          <div class="flex items-center justify-between px-gutter-md py-gutter-sm rounded-sm bg-light-surface-container-low border border-light-outline-variant">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums text-light-on-surface">3: DEF</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums text-light-on-surface-variant">(3)</span>
+          </div>
+          <div class="flex items-center justify-between px-gutter-md py-gutter-sm rounded-sm bg-light-surface-container-low border border-light-outline-variant">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums text-light-on-surface">4: GHI</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums text-light-on-surface-variant">(3)</span>
+          </div>
+          <div class="flex items-center justify-between px-gutter-md py-gutter-sm rounded-sm bg-light-surface-container-low border border-light-outline-variant">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums text-light-on-surface">5: JKL</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums text-light-on-surface-variant">(3)</span>
+          </div>
+          <div class="flex items-center justify-between px-gutter-md py-gutter-sm rounded-sm bg-light-surface-container-low border border-light-outline-variant">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums text-light-on-surface">6: MNO</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums text-light-on-surface-variant">(3)</span>
+          </div>
+          <div class="flex items-center justify-between px-gutter-md py-gutter-sm rounded-sm bg-light-surface-container-low border border-light-outline-variant">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums text-light-on-surface">7: PQRS</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums text-light-on-surface-variant">(4)</span>
+          </div>
+          <div class="flex items-center justify-between px-gutter-md py-gutter-sm rounded-sm bg-light-surface-container-low border border-light-outline-variant">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums text-light-on-surface">8: TUV</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums text-light-on-surface-variant">(3)</span>
+          </div>
+          <div class="flex items-center justify-between px-gutter-md py-gutter-sm rounded-sm bg-light-surface-container-low border border-light-outline-variant">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums text-light-on-surface">9: WXYZ</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums text-light-on-surface-variant">(4)</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Disclaimer Callout -->
+      <aside data-component-id="card-note" data-component-type="card" data-component-variant="filled" class="bg-note-surface border border-note-border rounded-md p-gutter-lg flex items-start gap-gutter-md">
+        <span class="material-symbols-outlined text-[20px] text-on-note-surface shrink-0 mt-0.5" aria-hidden="true">info</span>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-note-surface text-pretty">
+          ClaimPhonic does not place calls or connect you automatically. It prepares keypad phonetics for live IVR or representative verification.
+        </p>
+      </aside>
+
+      <!-- Companion Tool Link -->
+      <a href="https://itsmepronay.github.io/bcbs-prefix/" target="_blank" rel="noopener noreferrer" class="bg-light-surface-container-lowest border border-light-outline-variant hover:border-deep-teal/60 rounded-md p-gutter-lg flex items-center justify-between gap-gutter-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-deep-teal transition-colors duration-state-change ease-state-change">
+        <div class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Related tool</span>
+          <span data-design-text-token="title-md" class="font-headline text-title-md text-deep-teal">BCBS Pre-Fix Lookup</span>
+        </div>
+        <span class="material-symbols-outlined text-[20px] text-deep-teal shrink-0" aria-hidden="true">open_in_new</span>
+      </a>
+
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const KEYPAD_MAP = {
+        A: '*21', B: '*22', C: '*23',
+        D: '*31', E: '*32', F: '*33',
+        G: '*41', H: '*42', I: '*43',
+        J: '*51', K: '*52', L: '*53',
+        M: '*61', N: '*62', O: '*63',
+        P: '*71', Q: '*72', R: '*73', S: '*74',
+        T: '*81', U: '*82', V: '*83',
+        W: '*91', X: '*92', Y: '*93', Z: '*94'
+      };
+
+      const inputEl = document.getElementById('claim-input-mobile');
+      const outputEl = document.getElementById('phonetic-output-mobile');
+      const outputBoxEl = document.getElementById('output-box-mobile');
+      const outputHintEl = document.getElementById('output-copy-hint-mobile');
+      const legendStripEl = document.getElementById('legend-strip-mobile');
+      const toggleBtn = document.getElementById('keep-separators-toggle-mobile');
+      const toggleThumb = document.getElementById('keep-separators-thumb-mobile');
+      const convertBtn = document.getElementById('convert-btn-mobile');
+      const copyBtn = document.getElementById('copy-btn-mobile');
+      const copyBtnIcon = document.getElementById('copy-btn-icon-mobile');
+      const copyBtnText = document.getElementById('copy-btn-text-mobile');
+      const speakBtn = document.getElementById('speak-btn-mobile');
+      const pasteBtn = document.getElementById('paste-btn-mobile');
+      const clearBtn = document.getElementById('clear-btn-mobile');
+      const planPills = document.querySelectorAll('.plan-pill');
+      const keypadToggleBtn = document.getElementById('keypad-toggle-btn-mobile');
+      const keypadToggleLabel = document.getElementById('keypad-toggle-label-mobile');
+      const keypadToggleIcon = document.getElementById('keypad-toggle-icon-mobile');
+      const keypadGrid = document.getElementById('keypad-grid-mobile');
+
+      let keepSeparators = true;
+      let copyTimeout = null;
+
+      function convertClaim(raw) {
+        const upper = (raw || '').toUpperCase();
+        const mappings = new Map();
+        let result = '';
+
+        for (const ch of upper) {
+          if (KEYPAD_MAP[ch]) {
+            result += KEYPAD_MAP[ch];
+            if (!mappings.has(ch)) mappings.set(ch, KEYPAD_MAP[ch]);
+          } else if (/[0-9]/.test(ch)) {
+            result += ch;
+          } else if (/[\s\/\-]/.test(ch)) {
+            if (keepSeparators) result += ch;
+          } else {
+            result += ch;
+          }
+        }
+        return { result: result || '—', mappings };
+      }
+
+      function renderLegend(mappings) {
+        legendStripEl.innerHTML = '';
+        const prefix = document.createElement('span');
+        prefix.className = 'font-body text-body-sm';
+        prefix.setAttribute('data-design-text-token', 'body-sm');
+        prefix.textContent = 'Mapping:';
+        legendStripEl.appendChild(prefix);
+
+        let count = 0;
+        mappings.forEach((code, letter) => {
+          if (count >= 4) return;
+          const badge = document.createElement('code');
+          badge.className = 'inline-flex items-center px-gutter-sm py-0.5 rounded-xs bg-light-surface-container text-light-on-surface border border-light-outline-variant font-mono text-mono-sm tabular-nums';
+          const inner = document.createElement('span');
+          inner.setAttribute('data-design-text-token', 'mono-sm');
+          inner.textContent = `${letter} → ${code}`;
+          badge.appendChild(inner);
+          legendStripEl.appendChild(badge);
+          count++;
+        });
+
+        const suffix = document.createElement('span');
+        suffix.className = 'font-body text-body-sm';
+        suffix.setAttribute('data-design-text-token', 'body-sm');
+        suffix.textContent = 'Digits unchanged';
+        legendStripEl.appendChild(suffix);
+      }
+
+      function updateOutput() {
+        const { result, mappings } = convertClaim(inputEl.value);
+        outputEl.textContent = result;
+        renderLegend(mappings);
+      }
+
+      function showCopiedState() {
+        if (copyTimeout) clearTimeout(copyTimeout);
+        copyBtnIcon.textContent = 'check';
+        copyBtnText.textContent = 'Copied';
+        outputHintEl.innerHTML = '<span class="material-symbols-outlined text-[14px] text-deep-teal" aria-hidden="true">check</span><span data-design-text-token="label-sm" class="font-label text-label-sm text-deep-teal">Copied</span>';
+
+        copyTimeout = setTimeout(() => {
+          copyBtnIcon.textContent = 'content_copy';
+          copyBtnText.textContent = 'Copy';
+          outputHintEl.innerHTML = '<span class="material-symbols-outlined text-[14px]" aria-hidden="true">content_copy</span><span data-design-text-token="label-sm" class="font-label text-label-sm">Tap to copy</span>';
+        }, 1800);
+      }
+
+      function copyPhonetics() {
+        const text = outputEl.textContent;
+        if (!text || text === '—') return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(showCopiedState).catch(showCopiedState);
+        } else {
+          showCopiedState();
+        }
+      }
+
+      toggleBtn.addEventListener('click', () => {
+        keepSeparators = !keepSeparators;
+        toggleBtn.setAttribute('aria-checked', String(keepSeparators));
+        if (keepSeparators) {
+          toggleBtn.classList.remove('bg-light-outline-variant');
+          toggleBtn.classList.add('bg-deep-teal');
+          toggleThumb.classList.remove('translate-x-0');
+          toggleThumb.classList.add('translate-x-5');
+        } else {
+          toggleBtn.classList.remove('bg-deep-teal');
+          toggleBtn.classList.add('bg-light-outline-variant');
+          toggleThumb.classList.remove('translate-x-5');
+          toggleThumb.classList.add('translate-x-0');
+        }
+        updateOutput();
+      });
+
+      planPills.forEach((pill) => {
+        pill.addEventListener('click', () => {
+          planPills.forEach((p) => {
+            const isSelected = p === pill;
+            p.setAttribute('aria-pressed', String(isSelected));
+            if (isSelected) {
+              p.classList.add('bg-deep-teal', 'text-on-deep-teal');
+              p.classList.remove('text-light-on-surface-variant', 'hover:text-light-on-surface', 'hover:bg-light-surface-container-lowest');
+            } else {
+              p.classList.remove('bg-deep-teal', 'text-on-deep-teal');
+              p.classList.add('text-light-on-surface-variant', 'hover:text-light-on-surface', 'hover:bg-light-surface-container-lowest');
+            }
+          });
+        });
+      });
+
+      inputEl.addEventListener('input', updateOutput);
+      convertBtn.addEventListener('click', updateOutput);
+      copyBtn.addEventListener('click', copyPhonetics);
+
+      outputBoxEl.addEventListener('click', copyPhonetics);
+      outputBoxEl.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          copyPhonetics();
+        }
+      });
+
+      clearBtn.addEventListener('click', () => {
+        inputEl.value = '';
+        updateOutput();
+        inputEl.focus();
+      });
+
+      pasteBtn.addEventListener('click', () => {
+        if (navigator.clipboard && navigator.clipboard.readText) {
+          navigator.clipboard.readText().then((text) => {
+            if (text) {
+              inputEl.value = text.trim();
+              updateOutput();
+            }
+          }).catch(() => inputEl.focus());
+        } else {
+          inputEl.focus();
+        }
+      });
+
+      speakBtn.addEventListener('click', () => {
+        const text = outputEl.textContent;
+        if (!text || text === '—') return;
+        try {
+          if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            const spoken = text.replace(/\*/g, ' star ').split('').join(' ').replace(/\s+/g, ' ');
+            const utterance = new SpeechSynthesisUtterance(spoken);
+            utterance.rate = 0.9;
+            window.speechSynthesis.speak(utterance);
+          }
+        } catch (err) {}
+      });
+
+      keypadToggleBtn.addEventListener('click', () => {
+        const expanded = keypadToggleBtn.getAttribute('aria-expanded') === 'true';
+        const next = !expanded;
+        keypadToggleBtn.setAttribute('aria-expanded', String(next));
+        keypadGrid.hidden = !next;
+        keypadToggleLabel.textContent = next ? 'Hide' : 'Show';
+        keypadToggleIcon.textContent = next ? 'expand_less' : 'expand_more';
+      });
+
+      updateOutput();
+    })();
+  </script>
+
+
+</body></html>

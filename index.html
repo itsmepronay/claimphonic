@@ -1,381 +1,1516 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<title>ClaimPhonic | BCBS Claim Number to Phone Phonetics</title>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta
-  name="description"
-  content="Convert BCBS claim numbers into phone-friendly keypad phonetics so they are easier to speak and verify with a live representative."
->
-<style>
-  :root {
-    --bg: #f4efe6;
-    --panel: #fffaf2;
-    --ink: #1f2a37;
-    --muted: #5b6470;
-    --line: #d7c8b2;
-    --accent: #0f766e;
-    --accent-strong: #115e59;
-    --accent-soft: #d9f0ec;
-    --warning: #8a5b16;
-  }
+  <meta charset="utf-8">
+  <title>ClaimPhonic | BCBS Claim Number to Phone Phonetics</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta
+    name="description"
+    content="Convert BCBS claim numbers into telephone keypad phonetics so they are easier to speak and verify with a live representative."
+  >
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&family=JetBrains+Mono:wght@500&family=Lato:wght@400;600;700&display=swap"
+    rel="stylesheet"
+  >
+  <style>
+    :root {
+      color-scheme: light;
+      --canvas: #f7faf8;
+      --surface: #fff;
+      --surface-low: #f1f4f3;
+      --surface-mid: #ebefed;
+      --ink: #181c1c;
+      --muted: #3e4947;
+      --subtle: #6e7977;
+      --border: #cbd5d3;
+      --teal: #0f766e;
+      --teal-hover: #115e59;
+      --teal-soft: #e8f3f0;
+      --note: #fef9ec;
+      --note-ink: #78350f;
+      --note-border: #f3e2b3;
+      --focus: rgba(15, 118, 110, 0.22);
+      --font-head: "Archivo", "Segoe UI", sans-serif;
+      --font-body: "Lato", "Segoe UI", sans-serif;
+      --font-mono: "JetBrains Mono", Consolas, monospace;
+    }
 
-  * {
-    box-sizing: border-box;
-  }
+    .mobile-lead {
+      display: none;
+    }
 
-  body {
-    margin: 0;
-    min-height: 100vh;
-    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-    color: var(--ink);
-    background:
-      radial-gradient(circle at top left, rgba(15, 118, 110, 0.12), transparent 34%),
-      linear-gradient(180deg, #f8f3eb 0%, #efe5d7 100%);
-  }
+    * {
+      box-sizing: border-box;
+    }
 
-  main {
-    width: min(920px, calc(100% - 32px));
-    margin: 32px auto;
-  }
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      background: var(--canvas);
+      font-family: var(--font-body);
+      font-size: 14px;
+      -webkit-font-smoothing: antialiased;
+    }
 
-  .hero,
-  .card {
-    background: rgba(255, 250, 242, 0.92);
-    border: 1px solid var(--line);
-    border-radius: 24px;
-    box-shadow: 0 18px 50px rgba(64, 45, 15, 0.08);
-    backdrop-filter: blur(10px);
-  }
+    button,
+    input {
+      font: inherit;
+    }
 
-  .hero {
-    padding: 28px;
-    margin-bottom: 18px;
-  }
+    button {
+      color: inherit;
+    }
 
-  .eyebrow {
-    display: inline-block;
-    padding: 6px 10px;
-    border-radius: 999px;
-    background: var(--accent-soft);
-    color: var(--accent-strong);
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-  }
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible,
+    .output-box:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
 
-  h1 {
-    margin: 14px 0 12px;
-    font-size: clamp(2rem, 4vw, 3.4rem);
-    line-height: 1.05;
-  }
+    .topbar {
+      min-height: 57px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
 
-  .lead {
-    margin: 0;
-    max-width: 66ch;
-    font-size: 1.04rem;
-    line-height: 1.65;
-    color: var(--muted);
-  }
-
-  .grid {
-    display: grid;
-    grid-template-columns: 2fr 1fr;
-    gap: 18px;
-  }
-
-  .card {
-    padding: 24px;
-  }
-
-  label {
-    display: block;
-    margin-bottom: 8px;
-    font-size: 0.95rem;
-    font-weight: 600;
-  }
-
-  input[type="text"] {
-    width: 100%;
-    padding: 14px 16px;
-    border: 1px solid var(--line);
-    border-radius: 16px;
-    background: #fff;
-    color: var(--ink);
-    font-size: 1rem;
-    outline: none;
-    transition: border-color 120ms ease, box-shadow 120ms ease;
-  }
-
-  input[type="text"]:focus {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 4px rgba(15, 118, 110, 0.15);
-  }
-
-  .controls {
-    display: flex;
-    gap: 12px;
-    flex-wrap: wrap;
-    margin-top: 16px;
-  }
-
-  button {
-    border: 0;
-    border-radius: 999px;
-    padding: 12px 18px;
-    font-size: 0.95rem;
-    font-weight: 700;
-    cursor: pointer;
-    transition: transform 120ms ease, opacity 120ms ease, background 120ms ease;
-  }
-
-  button:hover {
-    transform: translateY(-1px);
-  }
-
-  .primary {
-    background: var(--accent);
-    color: #fff;
-  }
-
-  .secondary {
-    background: transparent;
-    color: var(--accent-strong);
-    border: 1px solid var(--line);
-  }
-
-  .switch {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    margin-top: 14px;
-    color: var(--muted);
-    font-size: 0.92rem;
-  }
-
-  .output {
-    margin-top: 20px;
-    padding: 16px;
-    min-height: 88px;
-    border-radius: 18px;
-    background: #fff;
-    border: 1px solid var(--line);
-    white-space: pre-wrap;
-    word-break: break-word;
-    font-family: Consolas, "Courier New", monospace;
-    font-size: 1rem;
-    line-height: 1.55;
-  }
-
-  .status {
-    margin-top: 10px;
-    min-height: 1.2em;
-    color: var(--accent-strong);
-    font-size: 0.9rem;
-    font-weight: 600;
-  }
-
-  .list {
-    margin: 0;
-    padding-left: 18px;
-    color: var(--muted);
-    line-height: 1.7;
-  }
-
-  .mini {
-    margin-top: 16px;
-    font-size: 0.9rem;
-    color: var(--muted);
-    line-height: 1.65;
-  }
-
-  .keypad {
-    margin-top: 18px;
-    padding: 14px;
-    border-radius: 16px;
-    background: #fff;
-    border: 1px dashed var(--line);
-    font-size: 0.9rem;
-    line-height: 1.7;
-    color: var(--muted);
-  }
-
-  code {
-    padding: 2px 6px;
-    border-radius: 8px;
-    background: #f5efe3;
-    border: 1px solid #e8dcc8;
-    font-family: Consolas, "Courier New", monospace;
-    font-size: 0.95em;
-  }
-
-  .note {
-    margin-top: 18px;
-    color: var(--warning);
-    font-size: 0.9rem;
-    line-height: 1.6;
-  }
-
-  @media (max-width: 760px) {
+    .topbar-inner,
     main {
-      width: min(100% - 20px, 920px);
-      margin: 18px auto;
+      width: min(100%, 1024px);
+      margin: 0 auto;
+      padding-right: 24px;
+      padding-left: 24px;
     }
 
-    .hero,
+    .topbar-inner {
+      min-height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-group,
+    .brand,
+    .header-actions,
+    .badge,
+    .lookup-link {
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .brand-group {
+      gap: 12px;
+    }
+
+    .brand {
+      gap: 8px;
+      color: var(--ink);
+      text-decoration: none;
+    }
+
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      display: inline-grid;
+      place-items: center;
+      color: #fff;
+      background: var(--teal);
+      border-radius: 6px;
+    }
+
+    .brand-mark svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .brand-name {
+      font-family: var(--font-head);
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+
+    .badge {
+      min-height: 26px;
+      gap: 6px;
+      padding: 3px 12px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      color: var(--muted);
+      background: var(--surface-low);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    .header-actions {
+      gap: 8px;
+    }
+
+    .badge-client {
+      color: #253330;
+      background: var(--teal-soft);
+    }
+
+    .badge-client svg {
+      color: var(--teal);
+    }
+
+    .lookup-link {
+      min-height: 26px;
+      gap: 4px;
+      padding: 3px 12px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      color: var(--teal);
+      background: var(--surface);
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .lookup-link:hover {
+      background: var(--surface-low);
+    }
+
+    .lookup-link svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    .mobile-client {
+      display: none;
+    }
+
+    main {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      padding-top: 32px;
+      padding-bottom: 40px;
+    }
+
+    .hero {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    h1,
+    h2,
+    p {
+      margin: 0;
+    }
+
+    h1 {
+      font-family: var(--font-head);
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.6px;
+      line-height: 1.2;
+    }
+
+    .lead {
+      max-width: 650px;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 24px;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr);
+      align-items: start;
+      gap: 24px;
+    }
+
     .card {
-      border-radius: 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
     }
 
-    .grid {
-      grid-template-columns: 1fr;
+    .converter {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      padding: 24px;
     }
-  }
-</style>
+
+    .plan-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .plan-pills {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      background: var(--surface-low);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    .plan-pill {
+      min-height: 32px;
+      padding: 6px 12px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      transition: background 120ms ease-out, color 120ms ease-out;
+    }
+
+    .plan-pill:hover:not([aria-pressed="true"]) {
+      color: var(--ink);
+      background: var(--surface);
+    }
+
+    .plan-pill[aria-pressed="true"] {
+      color: #fff;
+      background: var(--teal);
+    }
+
+    .plan-note {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 19px;
+    }
+
+    .input-area {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .input-heading {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .input-heading label {
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 20px;
+    }
+
+    .input-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .text-action {
+      min-height: 30px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px;
+      border: 0;
+      border-radius: 6px;
+      color: var(--muted);
+      background: transparent;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .text-action:hover {
+      color: var(--ink);
+      background: var(--surface-low);
+    }
+
+    .text-action svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    #claimInput {
+      width: 100%;
+      min-height: 50px;
+      padding: 12px 16px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--ink);
+      background: var(--surface);
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.5px;
+      transition: border-color 120ms ease-out, box-shadow 120ms ease-out;
+    }
+
+    #claimInput::placeholder {
+      color: var(--subtle);
+    }
+
+    #claimInput:focus {
+      border-color: var(--teal);
+      outline: none;
+      box-shadow: 0 0 0 3px var(--focus);
+    }
+
+    .separator-toggle {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-top: 4px;
+      cursor: pointer;
+    }
+
+    .separator-toggle input {
+      width: 44px;
+      height: 24px;
+      flex: 0 0 auto;
+      margin: 0;
+      appearance: none;
+      border: 2px solid transparent;
+      border-radius: 999px;
+      background: var(--subtle);
+      cursor: pointer;
+      transition: background 120ms ease-out;
+    }
+
+    .separator-toggle input::before {
+      width: 20px;
+      height: 20px;
+      display: block;
+      content: "";
+      border-radius: 50%;
+      background: #fff;
+      transition: transform 120ms ease-out;
+    }
+
+    .separator-toggle input:checked {
+      background: var(--teal);
+    }
+
+    .separator-toggle input:checked::before {
+      transform: translateX(20px);
+    }
+
+    .separator-toggle input:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .separator-toggle span {
+      font-size: 14px;
+      line-height: 20px;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .button {
+      min-height: 40px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      transition: color 120ms ease-out, background 120ms ease-out, border-color 120ms ease-out;
+    }
+
+    .button svg {
+      width: 18px;
+      height: 18px;
+      flex: 0 0 auto;
+    }
+
+    .button-primary {
+      min-width: 99px;
+      padding-right: 22px;
+      padding-left: 22px;
+      border-color: var(--teal);
+      color: #fff;
+      background: var(--teal);
+    }
+
+    .button-primary:hover {
+      border-color: var(--teal-hover);
+      background: var(--teal-hover);
+    }
+
+    .button-secondary:hover {
+      background: var(--surface-low);
+    }
+
+    .button-secondary svg {
+      color: var(--teal);
+    }
+
+    .button-icon {
+      width: 40px;
+      padding: 9px;
+      color: var(--muted);
+    }
+
+    .button-icon:hover {
+      color: var(--ink);
+      background: var(--surface-low);
+    }
+
+    .button .icon-check,
+    .output-hint .icon-check {
+      display: none;
+    }
+
+    .copy-label-mobile,
+    .output-title-mobile {
+      display: none;
+    }
+
+    .is-copied .icon-copy {
+      display: none;
+    }
+
+    .is-copied .icon-check {
+      display: inline;
+      color: var(--teal);
+    }
+
+    .status {
+      min-height: 0;
+      margin-top: -16px;
+      color: var(--teal-hover);
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 19px;
+    }
+
+    .status:empty {
+      display: none;
+    }
+
+    .output-area {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .output-box {
+      width: 100%;
+      min-height: 105px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 20px 24px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--ink);
+      background: var(--surface-low);
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 120ms ease-out, background 120ms ease-out;
+    }
+
+    .output-box:hover {
+      border-color: var(--teal);
+    }
+
+    .output-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+    }
+
+    .output-hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      letter-spacing: 0;
+      text-transform: none;
+      white-space: nowrap;
+    }
+
+    .output-hint svg {
+      width: 15px;
+      height: 15px;
+    }
+
+    .output-value {
+      overflow-wrap: anywhere;
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 22px;
+      font-variant-numeric: tabular-nums;
+      font-weight: 500;
+      letter-spacing: 0.8px;
+      line-height: 32px;
+      user-select: all;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 19px;
+    }
+
+    .legend code {
+      padding: 2px 8px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      color: var(--ink);
+      background: var(--surface-mid);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      line-height: 18px;
+    }
+
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .sidebar-card {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 24px;
+    }
+
+    .sidebar h2 {
+      font-family: var(--font-head);
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: -0.2px;
+      line-height: 24px;
+    }
+
+    .benefits {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 0;
+      margin: 0;
+      color: var(--muted);
+      list-style: none;
+    }
+
+    .benefits li {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 14px;
+      line-height: 21px;
+    }
+
+    .benefits svg {
+      width: 18px;
+      height: 18px;
+      flex: 0 0 auto;
+      margin-top: 2px;
+      color: var(--teal);
+    }
+
+    .keypad-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .keypad-heading h2 {
+      font-size: 15px;
+      line-height: 22px;
+    }
+
+    .keypad-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px;
+      border: 0;
+      border-radius: 6px;
+      color: var(--muted);
+      background: transparent;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .keypad-toggle:hover {
+      color: var(--ink);
+      background: var(--surface-low);
+    }
+
+    .keypad-toggle svg {
+      width: 16px;
+      height: 16px;
+      transition: transform 120ms ease-out;
+    }
+
+    .keypad-toggle[aria-expanded="true"] svg {
+      transform: rotate(180deg);
+    }
+
+    .keypad-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .keypad-grid[hidden] {
+      display: none;
+    }
+
+    .keypad-item {
+      min-height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface-low);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .keypad-count {
+      color: var(--muted);
+      font-family: var(--font-body);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .disclaimer {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 16px;
+      border: 1px solid var(--note-border);
+      border-radius: 12px;
+      color: var(--note-ink);
+      background: var(--note);
+      font-size: 13px;
+      line-height: 19px;
+    }
+
+    .disclaimer svg {
+      width: 20px;
+      height: 20px;
+      flex: 0 0 auto;
+      margin-top: 1px;
+    }
+
+    .related-tool {
+      display: none;
+    }
+
+    .related-tool span:first-child {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .related-tool strong {
+      color: var(--teal);
+      font-family: var(--font-head);
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .related-tool svg {
+      width: 20px;
+      height: 20px;
+      color: var(--teal);
+    }
+
+    @media (max-width: 1023px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        gap: 16px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .topbar-inner {
+        min-height: 52px;
+        padding-right: 16px;
+        padding-left: 16px;
+      }
+
+      .brand-group {
+        gap: 8px;
+      }
+
+      .brand-mark {
+        width: 28px;
+        height: 28px;
+        border-radius: 5px;
+      }
+
+      .brand-mark svg {
+        width: 16px;
+        height: 16px;
+      }
+
+      .brand-name {
+        font-size: 15px;
+      }
+
+      .badge {
+        min-height: 26px;
+        padding-right: 8px;
+        padding-left: 8px;
+      }
+
+      .header-actions {
+        gap: 4px;
+      }
+
+      .desktop-client,
+      .lookup-header,
+      .desktop-lead,
+      .plan-note {
+        display: none;
+      }
+
+      .mobile-client {
+        display: inline-flex;
+      }
+
+      .mobile-lead {
+        display: inline;
+      }
+
+      main {
+        gap: 16px;
+        padding: 16px 16px 24px;
+      }
+
+      h1 {
+        max-width: 360px;
+        font-size: 26px;
+        letter-spacing: -0.4px;
+        line-height: 32px;
+      }
+
+      .lead {
+        font-size: 14px;
+        line-height: 21px;
+      }
+
+      .workspace {
+        gap: 16px;
+      }
+
+      .converter {
+        gap: 16px;
+        padding: 16px;
+      }
+
+      .plan-row {
+        display: block;
+      }
+
+      .plan-pills {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+
+      .plan-pill {
+        padding-right: 4px;
+        padding-left: 4px;
+        font-size: 12px;
+      }
+
+      .input-heading label {
+        font-size: 13px;
+      }
+
+      .input-actions {
+        gap: 0;
+      }
+
+      .text-action {
+        padding-right: 6px;
+        padding-left: 6px;
+        font-size: 12px;
+      }
+
+      #claimInput {
+        min-height: 50px;
+        padding: 12px;
+      }
+
+      .controls {
+        flex-wrap: nowrap;
+        gap: 8px;
+      }
+
+      .button-primary,
+      .button-secondary {
+        flex: 1 1 0;
+        min-width: 0;
+        padding-right: 10px;
+        padding-left: 10px;
+      }
+
+      .copy-label-desktop,
+      .output-title-desktop {
+        display: none;
+      }
+
+      .copy-label-mobile,
+      .output-title-mobile {
+        display: inline;
+      }
+
+      .output-area {
+        gap: 8px;
+      }
+
+      .output-box {
+        min-height: 85px;
+        padding: 16px;
+      }
+
+      .output-heading {
+        margin-bottom: 4px;
+      }
+
+      .output-value {
+        font-size: 22px;
+        line-height: 32px;
+      }
+
+      .legend {
+        gap: 4px;
+      }
+
+      .sidebar-card {
+        padding: 16px;
+      }
+
+      .benefits {
+        gap: 8px;
+      }
+
+      .benefits li {
+        font-size: 13px;
+        line-height: 19px;
+      }
+
+      .keypad-grid {
+        gap: 8px;
+      }
+
+      .keypad-item {
+        padding-right: 10px;
+        padding-left: 10px;
+      }
+
+      .disclaimer {
+        padding: 16px;
+      }
+
+      .related-tool {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 16px;
+        text-decoration: none;
+      }
+    }
+
+    @media (max-width: 370px) {
+      .brand-group {
+        gap: 6px;
+      }
+
+      .brand-name {
+        font-size: 13px;
+      }
+
+      .badge {
+        padding-right: 6px;
+        padding-left: 6px;
+        font-size: 11px;
+      }
+
+      .separator-toggle {
+        gap: 8px;
+      }
+
+      .separator-toggle span {
+        font-size: 13px;
+      }
+
+      .output-heading {
+        font-size: 10px;
+      }
+
+      .output-value {
+        font-size: 19px;
+        letter-spacing: 0.4px;
+      }
+    }
+
+    @media (min-width: 341px) and (max-width: 380px) {
+      .mobile-client svg {
+        display: none;
+      }
+    }
+
+    @media (max-width: 340px) {
+      .brand-group,
+      .brand {
+        gap: 4px;
+      }
+
+      .brand-name {
+        font-size: 11px;
+        letter-spacing: 0;
+      }
+
+      .brand-group > .badge,
+      .mobile-client {
+        padding-right: 4px;
+        padding-left: 4px;
+        font-size: 10px;
+      }
+
+      .mobile-client svg {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
 </head>
 <body>
-<main>
-  <section class="hero">
-    <div class="eyebrow">ClaimPhonic</div>
-    <h1>Convert BCBS Claim Numbers</h1>
-    <p class="lead">
-      This lightweight tool turns alphanumeric claim numbers into telephone keypad phonetics so they are easier
-      to read aloud, repeat, and verify with a live representative during a call.
-    </p>
-  </section>
-
-  <section class="grid">
-    <div class="card">
-      <label for="claimInput">Claim number or mixed text</label>
-      <input
-        id="claimInput"
-        type="text"
-        placeholder="Example: 503450638Q60X"
-        autocomplete="off"
-        spellcheck="false"
-      >
-
-      <div class="switch">
-        <input id="preserveSeparators" type="checkbox" checked>
-        <label for="preserveSeparators">Keep spaces, slashes, and hyphens in the output</label>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <a class="brand" href="./" aria-label="ClaimPhonic home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <circle cx="7" cy="7" r="1.5"></circle>
+              <circle cx="12" cy="7" r="1.5"></circle>
+              <circle cx="17" cy="7" r="1.5"></circle>
+              <circle cx="7" cy="12" r="1.5"></circle>
+              <circle cx="12" cy="12" r="1.5"></circle>
+              <circle cx="17" cy="12" r="1.5"></circle>
+              <circle cx="7" cy="17" r="1.5"></circle>
+              <circle cx="12" cy="17" r="1.5"></circle>
+              <circle cx="17" cy="17" r="1.5"></circle>
+            </svg>
+          </span>
+          <span class="brand-name">CLAIMPHONIC</span>
+        </a>
+        <span class="badge">TX · MT · NM</span>
       </div>
-
-      <div class="controls">
-        <button class="primary" id="convertButton" type="button">Convert</button>
-        <button class="secondary" id="copyButton" type="button">Copy phonetics</button>
+      <div class="header-actions">
+        <a
+          class="lookup-link lookup-header"
+          href="https://itsmepronay.github.io/bcbs-prefix/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          BCBS Pre-Fix Lookup
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M14 4h6v6M20 4l-9 9"></path>
+            <path d="M18 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h6"></path>
+          </svg>
+        </a>
+        <span class="badge badge-client desktop-client">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="5" y="10" width="14" height="11" rx="2"></rect>
+            <path d="M8 10V7a4 4 0 1 1 8 0v3"></path>
+            <path d="M12 14v3"></path>
+          </svg>
+          100% Client-Side
+        </span>
+        <span class="badge badge-client mobile-client">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="5" y="10" width="14" height="11" rx="2"></rect>
+            <path d="M8 10V7a4 4 0 1 1 8 0v3"></path>
+            <path d="M12 14v3"></path>
+          </svg>
+          Client-Side
+        </span>
       </div>
+    </div>
+  </header>
 
-      <div class="status" id="status" aria-live="polite"></div>
-
-      <div class="output" id="output"></div>
-
-      <p class="mini">
-        Example mapping: <code>Q</code> becomes <code>*72</code> and <code>X</code> becomes <code>*92</code>.
-        Numeric characters stay exactly the same.
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <h1 id="hero-title">Convert BCBS Claim Numbers</h1>
+      <p class="lead">
+        <span class="desktop-lead">Translate alphanumeric claim IDs into telephone keypad phonetics for live IVR and representative verification calls.</span>
+        <span class="mobile-lead">Turn alphanumeric claim IDs into telephone keypad phonetics for live IVR and rep calls.</span>
       </p>
+    </section>
+
+    <div class="workspace">
+      <section class="card converter" aria-label="Claim number converter">
+        <div class="plan-row">
+          <div class="plan-pills" role="group" aria-label="BCBS plan state context">
+            <button class="plan-pill" type="button" data-plan="ALL" aria-pressed="true">All BCBS</button>
+            <button class="plan-pill" type="button" data-plan="TX" aria-pressed="false">TX</button>
+            <button class="plan-pill" type="button" data-plan="MT" aria-pressed="false">MT</button>
+            <button class="plan-pill" type="button" data-plan="NM" aria-pressed="false">NM</button>
+          </div>
+          <span class="plan-note" id="planNote">Standard TX · MT · NM keypad format</span>
+        </div>
+
+        <div class="input-area">
+          <div class="input-heading">
+            <label for="claimInput">Claim number or mixed text</label>
+            <div class="input-actions">
+              <button class="text-action" id="pasteButton" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <rect x="5" y="5" width="14" height="16" rx="2"></rect>
+                  <path d="M9 5V3h6v2M12 10v6m-3-3h6"></path>
+                </svg>
+                Paste
+              </button>
+              <button class="text-action" id="clearButton" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <path d="m6 6 12 12M18 6 6 18"></path>
+                </svg>
+                Clear
+              </button>
+            </div>
+          </div>
+          <input
+            id="claimInput"
+            type="text"
+            value="503450638Q60X"
+            placeholder="e.g. 503450638Q60X"
+            autocomplete="off"
+            spellcheck="false"
+          >
+          <label class="separator-toggle" for="preserveSeparators">
+            <input id="preserveSeparators" type="checkbox" checked>
+            <span>Keep spaces, slashes, and hyphens</span>
+          </label>
+        </div>
+
+        <div class="controls">
+          <button class="button button-primary" id="convertButton" type="button">Convert</button>
+          <button class="button button-secondary" id="copyButton" type="button" aria-label="Copy phonetics">
+            <svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <rect x="8" y="8" width="12" height="13" rx="2"></rect>
+              <path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h2"></path>
+            </svg>
+            <svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="m5 12 4 4L19 6"></path>
+            </svg>
+            <span class="copy-label-desktop" id="copyButtonText">Copy phonetics</span>
+            <span class="copy-label-mobile" id="copyButtonMobileText">Copy</span>
+          </button>
+          <button class="button button-icon" id="speakButton" type="button" aria-label="Speak phonetics aloud" title="Speak / Readback">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path d="M11 5 6 9H3v6h3l5 4V5Z"></path>
+              <path d="M15.5 8.5a5 5 0 0 1 0 7m3-10a9 9 0 0 1 0 13"></path>
+            </svg>
+          </button>
+        </div>
+
+        <div class="status" id="status" role="status" aria-live="polite"></div>
+
+        <div class="output-area">
+          <button class="output-box" id="outputBox" type="button" aria-label="Converted phonetic output. Click to copy.">
+            <span class="output-heading">
+              <span class="output-title-desktop">Telephone keypad output</span>
+              <span class="output-title-mobile">Keypad output</span>
+              <span class="output-hint" id="outputHint">
+                <svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <rect x="8" y="8" width="12" height="13" rx="2"></rect>
+                  <path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h2"></path>
+                </svg>
+                <svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="m5 12 4 4L19 6"></path>
+                </svg>
+                <span id="outputHintText">Click to copy</span>
+              </span>
+            </span>
+            <span class="output-value" id="output">503450638*7260*92</span>
+          </button>
+          <div class="legend" id="legend">
+            <span>Mapping:</span>
+            <code>Q → *72</code>
+            <code>X → *92</code>
+            <span>Digits unchanged</span>
+          </div>
+        </div>
+      </section>
+
+      <aside class="sidebar" aria-label="Reference and operational guardrails">
+        <section class="card sidebar-card">
+          <h2>How it helps</h2>
+          <ul class="benefits">
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"></circle><path d="m8 12 2.5 2.5L16 9"></path>
+              </svg>
+              <span>Reduces confusion when claim IDs mix letters and digits.</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"></circle><path d="m8 12 2.5 2.5L16 9"></path>
+              </svg>
+              <span>Makes codes faster to read aloud and repeat on live calls.</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"></circle><path d="m8 12 2.5 2.5L16 9"></path>
+              </svg>
+              <span>Preserves separators when you need to mirror your screen.</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"></circle><path d="m8 12 2.5 2.5L16 9"></path>
+              </svg>
+              <span>Runs locally in your browser with zero data transmission.</span>
+            </li>
+          </ul>
+        </section>
+
+        <section class="card sidebar-card">
+          <div class="keypad-heading">
+            <h2>Telephone keypad reference</h2>
+            <button class="keypad-toggle" id="keypadToggle" type="button" aria-expanded="true" aria-controls="keypadGrid">
+              <span id="keypadToggleText">Hide</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="m6 9 6 6 6-6"></path>
+              </svg>
+            </button>
+          </div>
+          <div class="keypad-grid" id="keypadGrid">
+            <div class="keypad-item"><span>2: ABC</span><span class="keypad-count">(3)</span></div>
+            <div class="keypad-item"><span>3: DEF</span><span class="keypad-count">(3)</span></div>
+            <div class="keypad-item"><span>4: GHI</span><span class="keypad-count">(3)</span></div>
+            <div class="keypad-item"><span>5: JKL</span><span class="keypad-count">(3)</span></div>
+            <div class="keypad-item"><span>6: MNO</span><span class="keypad-count">(3)</span></div>
+            <div class="keypad-item"><span>7: PQRS</span><span class="keypad-count">(4)</span></div>
+            <div class="keypad-item"><span>8: TUV</span><span class="keypad-count">(3)</span></div>
+            <div class="keypad-item"><span>9: WXYZ</span><span class="keypad-count">(4)</span></div>
+          </div>
+        </section>
+
+        <aside class="disclaimer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"></circle><path d="M12 11v5m0-8h.01"></path>
+          </svg>
+          <p>ClaimPhonic does not place calls or connect you automatically. It prepares keypad phonetics for live IVR or representative verification.</p>
+        </aside>
+      </aside>
     </div>
 
-    <aside class="card">
-      <h2 style="margin-top:0; font-size:1.15rem;">How it helps</h2>
-      <ul class="list">
-        <li>Reduces confusion when claim IDs include letters.</li>
-        <li>Makes it easier to repeat codes over a phone call.</li>
-        <li>Keeps separators if you want to mirror the original format.</li>
-        <li>Runs entirely in the browser with no backend required.</li>
-      </ul>
+    <a
+      class="card related-tool"
+      href="https://itsmepronay.github.io/bcbs-prefix/"
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      <span>
+        <span>Related tool</span><br>
+        <strong>BCBS Pre-Fix Lookup</strong>
+      </span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M14 4h6v6M20 4l-9 9"></path>
+        <path d="M18 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h6"></path>
+      </svg>
+    </a>
+  </main>
 
-      <div class="keypad">
-        <strong>Telephone keypad reference</strong><br>
-        2: A(1) B(2) C(3)<br>
-        3: D(1) E(2) F(3)<br>
-        4: G(1) H(2) I(3)<br>
-        5: J(1) K(2) L(3)<br>
-        6: M(1) N(2) O(3)<br>
-        7: P(1) Q(2) R(3) S(4)<br>
-        8: T(1) U(2) V(3)<br>
-        9: W(1) X(2) Y(3) Z(4)
-      </div>
+  <script>
+    const KEYPAD = {
+      A: ["2", 1], B: ["2", 2], C: ["2", 3],
+      D: ["3", 1], E: ["3", 2], F: ["3", 3],
+      G: ["4", 1], H: ["4", 2], I: ["4", 3],
+      J: ["5", 1], K: ["5", 2], L: ["5", 3],
+      M: ["6", 1], N: ["6", 2], O: ["6", 3],
+      P: ["7", 1], Q: ["7", 2], R: ["7", 3], S: ["7", 4],
+      T: ["8", 1], U: ["8", 2], V: ["8", 3],
+      W: ["9", 1], X: ["9", 2], Y: ["9", 3], Z: ["9", 4]
+    };
 
-      <p class="note">
-        ClaimPhonic does not place calls or connect you automatically. It prepares the phonetic output you can use
-        while speaking with a live representative.
-      </p>
-    </aside>
-  </section>
-</main>
+    function convertToPhonetics(value, preserveSeparators) {
+      const output = [];
 
-<script>
-const KEYPAD = {
-  A: ["2", 1], B: ["2", 2], C: ["2", 3],
-  D: ["3", 1], E: ["3", 2], F: ["3", 3],
-  G: ["4", 1], H: ["4", 2], I: ["4", 3],
-  J: ["5", 1], K: ["5", 2], L: ["5", 3],
-  M: ["6", 1], N: ["6", 2], O: ["6", 3],
-  P: ["7", 1], Q: ["7", 2], R: ["7", 3], S: ["7", 4],
-  T: ["8", 1], U: ["8", 2], V: ["8", 3],
-  W: ["9", 1], X: ["9", 2], Y: ["9", 3], Z: ["9", 4]
-};
+      for (const char of value) {
+        if (/[0-9]/.test(char)) {
+          output.push(char);
+          continue;
+        }
 
-function convertToPhonetics(value, preserveSeparators) {
-  const output = [];
+        if (/[A-Za-z]/.test(char)) {
+          const [key, position] = KEYPAD[char.toUpperCase()];
+          output.push(`*${key}${position}`);
+          continue;
+        }
 
-  for (const char of value) {
-    if (/[0-9]/.test(char)) {
-      output.push(char);
-      continue;
+        if (preserveSeparators) {
+          output.push(char);
+        }
+      }
+
+      return output.join("");
     }
 
-    if (/[A-Za-z]/.test(char)) {
-      const [key, position] = KEYPAD[char.toUpperCase()];
-      output.push(`*${key}${position}`);
-      continue;
+    const claimInput = document.getElementById("claimInput");
+    const preserveSeparators = document.getElementById("preserveSeparators");
+    const output = document.getElementById("output");
+    const outputBox = document.getElementById("outputBox");
+    const outputHint = document.getElementById("outputHint");
+    const outputHintText = document.getElementById("outputHintText");
+    const copyButton = document.getElementById("copyButton");
+    const copyButtonText = document.getElementById("copyButtonText");
+    const copyButtonMobileText = document.getElementById("copyButtonMobileText");
+    const status = document.getElementById("status");
+    let copyTimeout;
+
+    function renderLegend(value) {
+      const mappings = new Map();
+      for (const char of value.toUpperCase()) {
+        if (KEYPAD[char] && !mappings.has(char)) {
+          const [key, position] = KEYPAD[char];
+          mappings.set(char, `*${key}${position}`);
+        }
+      }
+
+      const fragment = document.createDocumentFragment();
+      const label = document.createElement("span");
+      label.textContent = "Mapping:";
+      fragment.appendChild(label);
+
+      let count = 0;
+      for (const [letter, phonetic] of mappings) {
+        if (count === 4) break;
+        const badge = document.createElement("code");
+        badge.textContent = `${letter} → ${phonetic}`;
+        fragment.appendChild(badge);
+        count += 1;
+      }
+
+      const digitsNote = document.createElement("span");
+      digitsNote.textContent = "Digits unchanged";
+      fragment.appendChild(digitsNote);
+      document.getElementById("legend").replaceChildren(fragment);
     }
 
-    if (preserveSeparators) {
-      output.push(char);
+    function clearCopyFeedback() {
+      window.clearTimeout(copyTimeout);
+      copyButton.classList.remove("is-copied");
+      outputHint.classList.remove("is-copied");
+      copyButtonText.textContent = "Copy phonetics";
+      copyButtonMobileText.textContent = "Copy";
+      outputHintText.textContent = "Click to copy";
     }
-  }
 
-  return output.join("");
-}
+    function renderOutput() {
+      const converted = convertToPhonetics(claimInput.value, preserveSeparators.checked);
+      output.textContent = converted || "—";
+      status.textContent = "";
+      clearCopyFeedback();
+      renderLegend(claimInput.value);
+    }
 
-const claimInput = document.getElementById("claimInput");
-const preserveSeparators = document.getElementById("preserveSeparators");
-const output = document.getElementById("output");
-const status = document.getElementById("status");
+    async function writeClipboard(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        try {
+          await navigator.clipboard.writeText(text);
+          return;
+        } catch (error) {
+          if (typeof document.execCommand !== "function") {
+            throw error;
+          }
+        }
+      }
 
-function renderOutput() {
-  output.textContent = convertToPhonetics(claimInput.value, preserveSeparators.checked);
-  status.textContent = "";
-}
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.setAttribute("readonly", "");
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
 
-document.getElementById("convertButton").addEventListener("click", renderOutput);
-claimInput.addEventListener("input", renderOutput);
-preserveSeparators.addEventListener("change", renderOutput);
+      try {
+        if (!document.execCommand("copy")) {
+          throw new Error("Clipboard copy command was rejected.");
+        }
+      } finally {
+        document.body.removeChild(textarea);
+      }
+    }
 
-document.getElementById("copyButton").addEventListener("click", async () => {
-  if (!output.textContent) {
-    return;
-  }
+    async function copyPhonetics() {
+      const text = output.textContent;
+      if (!text || text === "—") {
+        status.textContent = "Enter a claim number before copying.";
+        return;
+      }
 
-  try {
-    await navigator.clipboard.writeText(output.textContent);
-    status.textContent = "Phonetic output copied.";
-  } catch {
-    const textarea = document.createElement("textarea");
-    textarea.value = output.textContent;
-    document.body.appendChild(textarea);
-    textarea.select();
-    document.execCommand("copy");
-    document.body.removeChild(textarea);
-    status.textContent = "Phonetic output copied.";
-  }
-});
+      try {
+        await writeClipboard(text);
+        copyButton.classList.add("is-copied");
+        outputHint.classList.add("is-copied");
+        copyButtonText.textContent = "Copied";
+        copyButtonMobileText.textContent = "Copied";
+        outputHintText.textContent = "Copied";
+        status.textContent = "Phonetic output copied.";
+        window.clearTimeout(copyTimeout);
+        copyTimeout = window.setTimeout(clearCopyFeedback, 1800);
+      } catch (error) {
+        status.textContent = "Could not copy the phonetic output. Select it and copy manually.";
+      }
+    }
 
-claimInput.value = "503450638Q60X";
-renderOutput();
-</script>
+    const planNotes = {
+      ALL: "Standard TX · MT · NM keypad format",
+      TX: "BCBS Texas (TX) alphanumeric claim IDs",
+      MT: "BCBS Montana (MT) alphanumeric claim IDs",
+      NM: "BCBS New Mexico (NM) alphanumeric claim IDs"
+    };
+
+    document.getElementById("convertButton").addEventListener("click", renderOutput);
+    claimInput.addEventListener("input", renderOutput);
+    preserveSeparators.addEventListener("change", renderOutput);
+    document.getElementById("copyButton").addEventListener("click", copyPhonetics);
+    outputBox.addEventListener("click", copyPhonetics);
+
+    document.getElementById("clearButton").addEventListener("click", () => {
+      claimInput.value = "";
+      renderOutput();
+      claimInput.focus();
+    });
+
+    document.getElementById("pasteButton").addEventListener("click", async () => {
+      if (!navigator.clipboard || !navigator.clipboard.readText) {
+        status.textContent = "Clipboard access is unavailable. Paste into the input field instead.";
+        claimInput.focus();
+        return;
+      }
+
+      try {
+        const text = await navigator.clipboard.readText();
+        if (text) {
+          claimInput.value = text.trim();
+          renderOutput();
+        } else {
+          status.textContent = "The clipboard is empty.";
+        }
+      } catch (error) {
+        status.textContent = "Could not read the clipboard. Paste into the input field instead.";
+        claimInput.focus();
+      }
+    });
+
+    document.getElementById("speakButton").addEventListener("click", () => {
+      const text = output.textContent;
+      if (!text || text === "—") {
+        status.textContent = "Enter a claim number before reading it aloud.";
+        return;
+      }
+
+      if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") {
+        status.textContent = "Read aloud is not supported in this browser.";
+        return;
+      }
+
+      try {
+        window.speechSynthesis.cancel();
+        const spoken = text.replace(/\*/g, " star ").split("").join(" ").replace(/\s+/g, " ");
+        const utterance = new SpeechSynthesisUtterance(spoken);
+        utterance.rate = 0.9;
+        window.speechSynthesis.speak(utterance);
+        status.textContent = "Reading phonetics aloud.";
+      } catch (error) {
+        status.textContent = "Could not read the phonetics aloud in this browser.";
+      }
+    });
+
+    document.querySelectorAll("[data-plan]").forEach((pill) => {
+      pill.addEventListener("click", () => {
+        document.querySelectorAll("[data-plan]").forEach((item) => {
+          item.setAttribute("aria-pressed", String(item === pill));
+        });
+        document.getElementById("planNote").textContent = planNotes[pill.dataset.plan];
+      });
+    });
+
+    const keypadToggle = document.getElementById("keypadToggle");
+    const keypadGrid = document.getElementById("keypadGrid");
+    const keypadToggleText = document.getElementById("keypadToggleText");
+    const mobileLayout = window.matchMedia("(max-width: 640px)");
+
+    function setKeypadExpanded(expanded) {
+      keypadToggle.setAttribute("aria-expanded", String(expanded));
+      keypadGrid.hidden = !expanded;
+      keypadToggleText.textContent = expanded ? "Hide" : "Show";
+    }
+
+    setKeypadExpanded(!mobileLayout.matches);
+    document.getElementById("keypadToggle").addEventListener("click", () => {
+      setKeypadExpanded(keypadToggle.getAttribute("aria-expanded") !== "true");
+    });
+    mobileLayout.addEventListener("change", (event) => {
+      setKeypadExpanded(!event.matches);
+    });
+
+    renderOutput();
+  </script>
 </body>
 </html>
